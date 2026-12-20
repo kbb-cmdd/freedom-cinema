@@ -18,20 +18,19 @@ jobs:
       - name: Install Android SDK
         run: |
           sudo mkdir -p /usr/local/lib/android/sdk
-          curl -fsSL https://dl.google.com/android/repository/commandlinetools-linux-11076708_latest.zip -o /tmp/cmdline.zip \
-            || curl -fsSL https://dl.google.com/android/repository/commandlinetools-linux-9477386_latest.zip -o /tmp/cmdline.zip
+          curl -fsSL https://dl.google.com/android/repository/commandlinetools-linux-11076708_latest.zip -o /tmp/cmdline.zip || curl -fsSL https://dl.google.com/android/repository/commandlinetools-linux-9477386_latest.zip -o /tmp/cmdline.zip
           sudo unzip -q /tmp/cmdline.zip -d /tmp/cmdline
           sudo rm -rf /usr/local/lib/android/sdk/cmdline-tools
           sudo mkdir -p /usr/local/lib/android/sdk/cmdline-tools
           sudo mv /tmp/cmdline/cmdline-tools /usr/local/lib/android/sdk/cmdline-tools/latest
-          echo "ANDROID_HOME=/usr/local/lib/android/sdk" >> $GITHUB_ENV
-          echo "/usr/local/lib/android/sdk/cmdline-tools/latest/bin" >> $GITHUB_ENV
-          echo "/usr/local/lib/android/sdk/platform-tools" >> $GITHUB_ENV
+          echo "ANDROID_HOME=/usr/local/lib/android/sdk" >> "$GITHUB_ENV"
 
       - name: Install SDK packages
         run: |
-          yes | sdkmanager --licenses > /dev/null || true
-          sdkmanager "platform-tools" "platforms;android-34" "build-tools;34.0.0"
+          SDKM=$(find /usr/local/lib/android/sdk -name sdkmanager -type f | head -n 1)
+          echo "sdkmanager found at: $SDKM"
+          yes | "$SDKM" --licenses > /dev/null || true
+          "$SDKM" "platform-tools" "platforms;android-34" "build-tools;34.0.0"
 
       - name: Install Gradle
         run: |
